@@ -169,5 +169,17 @@ describe('Generators', function() {
       expect(res).to.be.true();
     });
 
+    it('can validate Agentic UI configuration package name and owner', function() {
+      expect(this.validators.config_package_name('acme-config')).to.be.true();
+      ['Acme', 'a--b', '-a', 'a_b', 'defaults', 'nuxeo-agentic-ui', 'nul', 'com1', ''].forEach((bad) => {
+        expect(this.validators.config_package_name(bad), bad).to.be.a('string');
+      });
+      expect(this.validators.config_package_name('a'.repeat(129))).to.be.a('string');
+      expect(this.validators.config_owner('acme')).to.be.true();
+      ['Acme', 'a.b', '1acme', ''].forEach((bad) => {
+        expect(this.validators.config_owner(bad), bad).to.be.a('string');
+      });
+    });
+
   });
 });

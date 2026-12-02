@@ -1,0 +1,62 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId><%= package %></groupId>
+  <artifactId><%= artifact %></artifactId>
+  <version><%= version %></version>
+  <packaging>jar</packaging>
+  <name><%= title %></name>
+
+  <!-- Standalone: no Nuxeo parent and no Nuxeo repository, so `mvn package` needs only Maven Central.
+       It builds the bundle jar, then target/<%= artifact %>-<%= version %>-marketplace.zip, the Marketplace
+       package to install with `nuxeoctl mp-install`. The package only contributes configuration to
+       nuxeo-agentic-ui, so nothing from the Nuxeo distribution is needed. -->
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+  </properties>
+
+  <build>
+    <resources>
+      <resource>
+        <directory>src/main/resources</directory>
+        <excludes>
+          <!-- Documentation for the editor, not part of the bundle -->
+          <exclude>agentic-ui-config/assets/README.md</exclude>
+        </excludes>
+      </resource>
+    </resources>
+    <plugins>
+      <!-- Keep our MANIFEST.MF: Nuxeo reads Bundle-SymbolicName and Nuxeo-Component from it. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-jar-plugin</artifactId>
+        <version>3.4.2</version>
+        <configuration>
+          <archive>
+            <manifestFile>src/main/resources/META-INF/MANIFEST.MF</manifestFile>
+          </archive>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-assembly-plugin</artifactId>
+        <version>3.7.1</version>
+        <configuration>
+          <descriptors>
+            <descriptor>src/main/assemble/package.xml</descriptor>
+          </descriptors>
+          <appendAssemblyId>true</appendAssemblyId>
+        </configuration>
+        <executions>
+          <execution>
+            <id>marketplace-zip</id>
+            <phase>package</phase>
+            <goals>
+              <goal>single</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

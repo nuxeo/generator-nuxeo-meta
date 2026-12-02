@@ -1,0 +1,36 @@
+<assembly xmlns="http://maven.apache.org/ASSEMBLY/2.1.0"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://maven.apache.org/ASSEMBLY/2.1.0 https://maven.apache.org/xsd/assembly-2.1.0.xsd">
+  <id>marketplace</id>
+  <formats>
+    <format>zip</format>
+  </formats>
+  <includeBaseDirectory>false</includeBaseDirectory>
+  <fileSets>
+    <!-- package.xml at the root of the Marketplace zip; ${project.version} is filled in -->
+    <fileSet>
+      <directory>src/main/package</directory>
+      <outputDirectory>/</outputDirectory>
+      <includes>
+        <include>package.xml</include>
+      </includes>
+      <filtered>true</filtered>
+    </fileSet>
+    <!-- install.xml as it is: its ${package.root} and ${env.bundles} are the server's, not Maven's -->
+    <fileSet>
+      <directory>src/main/package</directory>
+      <outputDirectory>/</outputDirectory>
+      <includes>
+        <include>install.xml</include>
+      </includes>
+      <filtered>false</filtered>
+    </fileSet>
+  </fileSets>
+  <files>
+    <!-- The bundle: install.xml copies install/bundles into the server -->
+    <file>
+      <source>${project.build.directory}/${project.build.finalName}.jar</source>
+      <outputDirectory>install/bundles</outputDirectory>
+    </file>
+  </files>
+</assembly>
